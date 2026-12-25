@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name            Lurker – Network Logos
 // @namespace       https://github.com/spacko0/lurker/network-logos
-// @version         1.1.4
-// @description     Shows sidebar network logos from the logo files in this repository, with User Display logo colours and network-ID matching.
+// @version         1.2.0
+// @description     Shows sidebar network logos from this repo (default + The Lounge variants). Per-network variant selection, User Display colours, and network-ID matching.
 // @match           *://*/*
 // @downloadURL     https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js
 // @updateURL       https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js
@@ -26,59 +26,309 @@
   const DEFAULT_LOGO_FOLDER = 'https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/logos/';
   const AUTO = '\u0000auto';
 
-  /**
-   * Logo files live in the logos folder next to this script.
-   * host and names are used for automatic matching, the same way User Display matches a network.
-   * A saved choice is stored against the Lurker network id.
-   * @type {Array<{ file: string, host?: string, names: string[], height?: string, rowHeight?: string }>}
-   */
-  const LOGOS = [
-    { file: 'Aither.svg', host: 'irc.aither.cc', names: ['Aither', 'ATH', 'AITHER'] },
-    { file: 'AnimeCove.svg', host: 'irc.animecove.moe', names: ['AnimeCove', 'AC'] },
-    { file: 'Anthelion.svg', host: 'irc.anthelion.me', names: ['Anthelion', 'ANT'] },
-    { file: 'BeyondHD.svg', host: 'irc.beyond-hd.me', names: ['BeyondHD', 'BHD'] },
-    { file: 'Blutopia.svg', host: 'irc.blutopia.cc', names: ['Blutopia'] },
-    { file: 'BrokenStones.svg', host: 'irc.brokenstones.is', names: ['BrokenStones', 'BS'] },
-    { file: 'DesiTorrents.svg', host: 'irc.desitorrents.tv', names: ['DesiTorrents', 'DT'] },
-    { file: 'DigitalCore.svg', host: 'irc.digitalcore.club', names: ['DigitalCore', 'DCC'] },
-    { file: 'DKOKTO.svg', host: 'irc.dkok.to', names: ['DKOKTO'] },
-    { file: 'DreadVault.svg', host: 'irc.dreadvault.org', names: ['DreadVault', 'DVL'] },
-    { file: 'EchelonHD.svg', names: ['EchelonHD'] },
-    { file: 'FileList.svg', host: 'irc.filelist.io', names: ['FileList', 'FL', 'FILELIST'] },
-    { file: 'FunFile.svg', host: 'irc.funfile.org', names: ['FunFile', 'FF'] },
-    { file: 'GazelleGames.svg', host: 'irc.gazellegames.net', names: ['GazelleGames', 'GG', 'GGn'] },
-    { file: 'HomieHelpDesk.svg', host: 'irc.homiehelpdesk.net', names: ['HomieHelpDesk', 'HHD'] },
-    { file: 'ImmortalSeed.svg', host: 'irc.immortalseed.me', names: ['ImmortalSeed', 'ImmortalSeeds', 'IS'] },
-    { file: 'infinityHD.svg', host: 'irc.infinityhd.net', names: ['infinityHD', 'InfinityHD', 'IHD'] },
-    { file: 'LiberaChat.svg', host: 'irc.libera.chat', names: ['LiberaChat', 'Libera'] },
-    { file: 'LST.svg', host: 'irc.lst.gg', names: ['LST'] },
-    { file: 'Luminarr.svg', host: 'irc.luminarr.me', names: ['Luminarr', 'LUME'] },
-    { file: 'Lurker.svg', host: 'irc.lurker.chat', names: ['Lurker'] },
-    { file: 'MidnightScene.svg', host: 'irc.midnightscene.cc', names: ['MidnightScene', 'MNS'] },
-    { file: 'MyAnonaMouse.svg', host: 'irc.myanonamouse.net', names: ['MyAnonaMouse', 'MAM', 'MaM'] },
-    { file: 'Nebulance.svg', host: 'irc.nebulance.io', names: ['Nebulance', 'NBL'] },
-    { file: 'Nightbloom.svg', host: 'nightbloom.cx', names: ['Nightbloom', 'NB'] },
-    { file: 'OnlyEncodes.svg', host: 'irc.onlyencodes.cc', names: ['OnlyEncodes', 'OE', 'ONLYENCODES+'] },
-    { file: 'Orpheus.svg', host: 'irc.orpheus.network', names: ['Orpheus', 'OPS'] },
-    { file: 'PeerGarden.svg', host: 'irc.peergarden.org', names: ['PeerGarden', 'PG'] },
-    { file: 'Periodical.svg', host: 'irc.periodical.me', names: ['Periodical', 'PD'] },
-    { file: 'Redacted.svg', names: ['Redacted', 'RED'] },
-    { file: 'ReelFliX.svg', host: 'irc.reelflix.cc', names: ['ReelFliX', 'ReelFlix', 'RFX'] },
-    { file: 'RetroToonWorld.svg', host: 'irc.retrotoon.world', names: ['RetroToonWorld', 'RTW'] },
-    { file: 'RocketHD.svg', host: 'irc.rocket-hd.cc', names: ['RocketHD', 'RHD'] },
-    { file: 'SeedPool.svg', host: 'irc.seedpool.org', names: ['SeedPool', 'SP'] },
-    { file: 'SkipTheCommercials.svg', host: 'irc.skipthecommercials.xyz', names: ['SkipTheCommercials', 'STC'] },
-    { file: 'TorrentLeech.svg', host: 'irc.torrentleech.org', names: ['TorrentLeech', 'TL'] },
-    { file: 'TrackerInside.svg', host: 'irc.trackerinside.fyi', names: ['TrackerInside', 'TI'] },
-    { file: 'TVVault.svg', host: 'irc.tv-vault.me', names: ['TVVault', 'TVV', 'tv vault'] },
-    { file: 'Uploadcx.svg', host: 'irc.upload.cx', names: ['Uploadcx', 'ULCX'] },
-    { file: 'YuScene.svg', host: 'irc.yu-scene.net', names: ['YuScene', 'YUS'] },
-    { file: 'Zenith.svg', host: 'irc.znth.cx', names: ['Zenith', 'ZNTH'] },
-    { file: 'RW.png', names: ['RW'], height: '1.75em' },
-    { file: 'nzbFLIX.png', names: ['nzbFLIX', 'NZBFLIX'], height: '1.7em', rowHeight: '1.85em' },
-    { file: 'PhoenixProject.png', names: ['PhoenixProject', 'Phoenix Project'], height: '1.7em', rowHeight: '1.85em' },
-    { file: 'KG.png', names: ['KG', 'karagarga'], height: '1.7em', rowHeight: '1.85em' },
+  const LOGO_FILE_RENAMES = {
+    "Aither.svg": "Aither-v1.svg",
+    "Anthelion.svg": "Anthelion-v1.svg",
+    "BeyondHD.svg": "BeyondHD-v1.svg",
+    "Blutopia.svg": "Blutopia-v1.svg",
+    "BrokenStones.svg": "BrokenStones-v1.svg",
+    "FileList.svg": "FileList-v1.svg",
+    "GazelleGames.svg": "GazelleGames-v1.svg",
+    "ImmortalSeed.svg": "ImmortalSeed-v1.svg",
+    "KG.png": "KG-v1.png",
+    "LST.svg": "LST-v1.svg",
+    "MidnightScene.svg": "MidnightScene-v1.svg",
+    "MyAnonaMouse.svg": "MyAnonaMouse-v1.svg",
+    "Nebulance.svg": "Nebulance-v1.svg",
+    "OnlyEncodes.svg": "OnlyEncodes-v1.svg",
+    "PhoenixProject.png": "PhoenixProject-v1.png",
+    "Redacted.svg": "Redacted-v1.svg",
+    "SeedPool.svg": "SeedPool-v1.svg",
+    "TVVault.svg": "TVVault-v1.svg",
+    "TorrentLeech.svg": "TorrentLeech-v1.svg"
+  };
+
+  const NETWORK_LOGO_META = {
+  "Aither": {
+    "host": "irc.aither.cc",
+    "names": ["Aither", "ATH", "AITHER"]
+  },
+  "AnimeCove": {
+    "host": "irc.animecove.moe",
+    "names": ["AnimeCove", "AC"]
+  },
+  "Anthelion": {
+    "host": "irc.anthelion.me",
+    "names": ["Anthelion", "ANT", "ANTBOT"]
+  },
+  "BeyondHD": {
+    "host": "irc.beyond-hd.me",
+    "names": ["BeyondHD", "BHD"]
+  },
+  "Blutopia": {
+    "host": "irc.blutopia.cc",
+    "names": ["Blutopia"]
+  },
+  "BrokenStones": {
+    "host": "irc.brokenstones.is",
+    "names": ["BrokenStones", "BS"]
+  },
+  "DKOKTO": {
+    "host": "irc.dkok.to",
+    "names": ["DKOKTO"]
+  },
+  "DejaToons": {
+    "height": "1.35em",
+    "names": ["DejaToons", "Dejatoons", "CRT", "Cathode-Ray.Tube"],
+    "rowHeight": "1.55em"
+  },
+  "DesiTorrents": {
+    "host": "irc.desitorrents.tv",
+    "names": ["DesiTorrents", "DT"]
+  },
+  "DigitalCore": {
+    "host": "irc.digitalcore.club",
+    "names": ["DigitalCore", "DCC"]
+  },
+  "DreadVault": {
+    "host": "irc.dreadvault.org",
+    "names": ["DreadVault", "DVL"]
+  },
+  "EchelonHD": {
+    "names": ["EchelonHD"]
+  },
+  "FileList": {
+    "host": "irc.filelist.io",
+    "names": ["FileList", "FL", "FILELIST"]
+  },
+  "FunFile": {
+    "host": "irc.funfile.org",
+    "names": ["FunFile", "FF"]
+  },
+  "GazelleGames": {
+    "host": "irc.gazellegames.net",
+    "names": ["GazelleGames", "GG", "GGn"]
+  },
+  "HomieHelpDesk": {
+    "host": "irc.homiehelpdesk.net",
+    "names": ["HomieHelpDesk", "HHD"]
+  },
+  "Huno": {
+    "height": "1.35em",
+    "names": ["Huno", "HUNO", "hawke.uno"],
+    "rowHeight": "1.55em"
+  },
+  "ImmortalSeed": {
+    "host": "irc.immortalseed.me",
+    "names": ["ImmortalSeed", "ImmortalSeeds", "IS"]
+  },
+  "KG": {
+    "height": "1.35em",
+    "names": ["KG", "karagarga", "Karagarga"],
+    "rowHeight": "1.55em"
+  },
+  "LST": {
+    "host": "irc.lst.gg",
+    "names": ["LST"]
+  },
+  "LiberaChat": {
+    "host": "irc.libera.chat",
+    "names": ["LiberaChat", "Libera"]
+  },
+  "Luminarr": {
+    "host": "irc.luminarr.me",
+    "names": ["Luminarr", "LUME"]
+  },
+  "Lurker": {
+    "host": "irc.lurker.chat",
+    "names": ["Lurker"]
+  },
+  "MidnightScene": {
+    "host": "irc.midnightscene.cc",
+    "names": ["MidnightScene", "MNS", "mod-bot", "Racer", "MidnightsSceneRacer", "MidnightScene-IrcBot"]
+  },
+  "MyAnonaMouse": {
+    "host": "irc.myanonamouse.net",
+    "names": ["MyAnonaMouse", "MAM", "MaM"]
+  },
+  "Nebulance": {
+    "host": "irc.nebulance.io",
+    "names": ["Nebulance", "NBL", "ANTBOT"]
+  },
+  "Nightbloom": {
+    "host": "nightbloom.cx",
+    "names": ["Nightbloom", "NB"]
+  },
+  "OnlyEncodes": {
+    "host": "irc.onlyencodes.cc",
+    "names": ["OnlyEncodes", "OE", "ONLYENCODES+"]
+  },
+  "Orpheus": {
+    "host": "irc.orpheus.network",
+    "names": ["Orpheus", "OPS"]
+  },
+  "PeerGarden": {
+    "host": "irc.peergarden.org",
+    "names": ["PeerGarden", "PG"]
+  },
+  "Periodical": {
+    "host": "irc.periodical.me",
+    "names": ["Periodical", "PD"]
+  },
+  "PhoenixProject": {
+    "height": "1.7em",
+    "names": ["PhoenixProject", "Phoenix Project", "PP"],
+    "rowHeight": "1.85em"
+  },
+  "PrivateHD": {
+    "height": "1.35em",
+    "names": ["PrivateHD", "PHD", "privatehd"],
+    "rowHeight": "1.55em"
+  },
+  "RW": {
+    "height": "1.75em",
+    "names": ["RW"]
+  },
+  "Redacted": {
+    "names": ["Redacted", "RED"]
+  },
+  "ReelFliX": {
+    "host": "irc.reelflix.cc",
+    "names": ["ReelFliX", "ReelFlix", "RFX"]
+  },
+  "RetroToonWorld": {
+    "host": "irc.retrotoon.world",
+    "names": ["RetroToonWorld", "RTW"]
+  },
+  "RocketHD": {
+    "host": "irc.rocket-hd.cc",
+    "names": ["RocketHD", "RHD"]
+  },
+  "SeedPool": {
+    "host": "irc.seedpool.org",
+    "names": ["SeedPool", "SP"]
+  },
+  "SkipTheCommercials": {
+    "host": "irc.skipthecommercials.xyz",
+    "names": ["SkipTheCommercials", "STC"]
+  },
+  "TVVault": {
+    "host": "irc.tv-vault.me",
+    "names": ["TVVault", "TVV", "tv vault"]
+  },
+  "TorrentLeech": {
+    "host": "irc.torrentleech.org",
+    "names": ["TorrentLeech", "TL"]
+  },
+  "TrackerInside": {
+    "host": "irc.trackerinside.fyi",
+    "names": ["TrackerInside", "TI"]
+  },
+  "Uploadcx": {
+    "host": "irc.upload.cx",
+    "names": ["Uploadcx", "ULCX"]
+  },
+  "YuScene": {
+    "host": "irc.yu-scene.net",
+    "names": ["YuScene", "YUS"]
+  },
+  "Zenith": {
+    "host": "irc.znth.cx",
+    "names": ["Zenith", "ZNTH"]
+  },
+  "infinityHD": {
+    "host": "irc.infinityhd.net",
+    "names": ["infinityHD", "InfinityHD", "IHD"]
+  },
+  "nzbFLIX": {
+    "height": "1.7em",
+    "names": ["nzbFLIX", "NZBFLIX"],
+    "rowHeight": "1.85em"
+  },
+  "omgwtfnzbs": {
+    "height": "1.35em",
+    "names": ["omgwtfnzbs", "OMGWTFNZBS"],
+    "rowHeight": "1.55em"
+  }
+  };
+
+  const LOGO_FILES = [
+    "Aither-v1.svg",
+    "Aither-v2.svg",
+    "AnimeCove.svg",
+    "Anthelion-v1.svg",
+    "Anthelion-v2.png",
+    "BeyondHD-v1.svg",
+    "BeyondHD-v2.png",
+    "Blutopia-v1.svg",
+    "Blutopia-v2.svg",
+    "BrokenStones-v1.svg",
+    "BrokenStones-v2.png",
+    "DKOKTO.svg",
+    "DejaToons.png",
+    "DesiTorrents.svg",
+    "DigitalCore.svg",
+    "DreadVault.svg",
+    "EchelonHD.svg",
+    "FileList-v1.svg",
+    "FileList-v2.png",
+    "FunFile.svg",
+    "GazelleGames-v1.svg",
+    "GazelleGames-v2.svg",
+    "HomieHelpDesk.svg",
+    "Huno.png",
+    "ImmortalSeed-v1.svg",
+    "ImmortalSeed-v2.png",
+    "KG-v1.png",
+    "KG-v2.png",
+    "LST-v1.svg",
+    "LST-v2.svg",
+    "LiberaChat.svg",
+    "Luminarr.svg",
+    "Lurker.svg",
+    "MidnightScene-v1.svg",
+    "MidnightScene-v2.svg",
+    "MyAnonaMouse-v1.svg",
+    "MyAnonaMouse-v2.png",
+    "Nebulance-v1.svg",
+    "Nebulance-v2.png",
+    "Nightbloom.svg",
+    "OnlyEncodes-v1.svg",
+    "OnlyEncodes-v2.svg",
+    "Orpheus.svg",
+    "PeerGarden.svg",
+    "Periodical.svg",
+    "PhoenixProject-v1.png",
+    "PhoenixProject-v2.png",
+    "PrivateHD.png",
+    "RW.png",
+    "Redacted-v1.svg",
+    "Redacted-v2.svg",
+    "ReelFliX.svg",
+    "RetroToonWorld.svg",
+    "RocketHD.svg",
+    "SeedPool-v1.svg",
+    "SeedPool-v2.svg",
+    "SkipTheCommercials.svg",
+    "TVVault-v1.svg",
+    "TVVault-v2.png",
+    "TorrentLeech-v1.svg",
+    "TorrentLeech-v2.png",
+    "TrackerInside.svg",
+    "Uploadcx.svg",
+    "YuScene.svg",
+    "Zenith.svg",
+    "infinityHD.svg",
+    "nzbFLIX.png",
+    "omgwtfnzbs.png"
   ];
+
+  const LOGOS = LOGO_FILES.map(file => {
+    const stem = file.replace(/\.(svg|png)$/i, '');
+  const groupMatch = /^(.+?)-v\d+$/i.exec(stem);
+    const group = groupMatch ? groupMatch[1] : stem;
+    return { file, ...(NETWORK_LOGO_META[group] || { names: [group] }) };
+  });
 
   const logoPaint = /((?:^|[\s;{"'])(?:fill|stroke|stop-color)\s*(?::\s*|=["']))(#[\da-f]{6}|#[\da-f]{3})(?![\da-f])/gi;
   const logoSources = new Map();
@@ -132,8 +382,52 @@
   }
 
   function logoLabel(logo) {
-    return logo.file.replace(/\.(svg|png)$/i, '');
+    return logoVariantLabel(logo);
   }
+
+  function logoGroupName(file) {
+    const stem = String(file).replace(/\.(svg|png)$/i, '');
+    const match = /^(.+?)-v(\d+)$/i.exec(stem);
+    return match ? match[1] : stem;
+  }
+
+  function logoVariantIndex(file) {
+    const stem = String(file).replace(/\.(svg|png)$/i, '');
+    const match = /-v(\d+)$/i.exec(stem);
+    return match ? parseInt(match[1], 10) : 1;
+  }
+
+  function variantCountForGroup(group) {
+    return LOGOS.filter(logo => logoGroupName(logo.file) === group).length;
+  }
+
+  function logoVariantLabel(logo) {
+    const group = logoGroupName(logo.file);
+    if (variantCountForGroup(group) <= 1) return group;
+    const variant = logoVariantIndex(logo.file);
+    const tag = variant === 2 ? 'The Lounge' : variant === 1 ? 'Default' : `v${variant}`;
+    return `${group} (${tag})`;
+  }
+
+  function migrateLogoFilenames() {
+    let changed = false;
+    for (const [id, file] of Object.entries(networkLogos)) {
+      const next = LOGO_FILE_RENAMES[file];
+      if (next) {
+        networkLogos[id] = next;
+        changed = true;
+      }
+    }
+    if (changed) GM_setValue(NETWORK_LOGOS_KEY, networkLogos);
+  }
+
+  function logoMatchesNetwork(logo, host, name) {
+    if (logo.host && logo.host === String(host || '').toLowerCase()) return true;
+    if (name == null) return false;
+    const key = networkKey(name);
+    return key && logo.names.some(item => networkKey(item) === key);
+  }
+
 
   function logoByFile(file) {
     return LOGOS.find(logo => logo.file === file) || null;
@@ -171,11 +465,8 @@
   function logosForNetwork(id, host, name) {
     const choice = savedChoice(id);
     if (choice !== undefined) return choice ? LOGOS.filter(logo => logo.file === choice) : [];
-    const byHost = LOGOS.filter(logo => logo.host && logo.host === String(host || '').toLowerCase());
-    if (byHost.length || name == null) return byHost;
-    const key = networkKey(name);
-    if (!key) return [];
-    return LOGOS.filter(logo => logo.names.some(item => networkKey(item) === key));
+    const matches = LOGOS.filter(logo => logoMatchesNetwork(logo, host, name));
+    return matches.sort((a, b) => logoVariantIndex(a.file) - logoVariantIndex(b.file));
   }
 
   function logoForNetwork(network) {
@@ -391,6 +682,7 @@
   function updateNetworkLogos() {
     const list = networks();
     if (!list) return;
+    migrateLogoFilenames();
     migrateNameMatches();
     const css = list.map(network => {
       const logo = logoForNetwork(network);
@@ -425,7 +717,7 @@
         <button type="button" class="logo-reset">Reset colours</button>
       </div>
       <div role="tabpanel" data-panel="matching">
-        <p>Pick the logo each of your networks belongs to. Automatic matches on host, else on the network's name.</p>
+        <p>Pick the logo variant for each network. Automatic uses the default (v1) when several match. Names like <strong>BeyondHD (The Lounge)</strong> are the styles from your old The Lounge custom CSS.</p>
         <section class="matches"></section>
       </div>
       <footer><button type="button" class="cancel">Cancel</button><button type="button" class="save">Save</button></footer>`;

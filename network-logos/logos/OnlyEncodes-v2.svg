@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 22">
+  <defs>
+    <linearGradient id="oeText" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#8d00ff"/>
+      <stop offset="32%" stop-color="#af63e4"/>
+      <stop offset="62%" stop-color="#4281da"/>
+      <stop offset="100%" stop-color="#15e1ed"/>
+    </linearGradient>
+    <linearGradient id="oeBolt" x1="40%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#fff06a"/>
+      <stop offset="55%" stop-color="#f4ff21"/>
+      <stop offset="100%" stop-color="#e6a800"/>
+    </linearGradient>
+  </defs>
+  <path d="M11.8 1.4 17.4 11.8h-4.1l2.2 9.4-9.1-11.2h4.1z" fill="#9a6200" opacity=".45" transform="translate(.7 .8)"/>
+  <path d="M10.6.6 16.1 11.2h-4l2.3 9.8-8.8-10.8h4z" fill="url(#oeBolt)"/>
+  <text x="21" y="16.4" fill="url(#oeText)" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="700" font-size="13.4" letter-spacing=".35">ONLYENCODES+</text>
+</svg>
