@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Lurker – Network Logos
 // @namespace       https://github.com/spacko0/lurker/network-logos
-// @version         1.2.0
+// @version         1.2.1
 // @description     Shows sidebar network logos from this repo (default + The Lounge variants). Per-network variant selection, User Display colours, and network-ID matching.
 // @match           *://*/*
 // @downloadURL     https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js
@@ -271,7 +271,6 @@
     "DreadVault.svg",
     "EchelonHD.svg",
     "FileList-v1.svg",
-    "FileList-v2.png",
     "FunFile.svg",
     "GazelleGames-v1.svg",
     "GazelleGames-v2.svg",
@@ -358,6 +357,9 @@
     .lurker-logo-settings footer button:last-child { background:#a7c3ff; color:#10203a; font-weight:600 }
     .lurker-logo-settings button:disabled { opacity:.55 }
     .lurker-logo-settings p { color:#bfcee5; font-size:13px; margin:8px 0 }
+    .lurker-logo-settings .compare-stack { display:flex; flex-direction:column; gap:14px; max-height:48vh; overflow:auto; margin-top:10px }
+    .lurker-logo-settings .compare-row p { margin:0 0 6px; font-size:13px; font-weight:600; color:#dce6f8 }
+    .lurker-logo-settings .compare-row img { margin:0; height:72px }
   `;
   if (typeof GM_addStyle === 'function') GM_addStyle(settingsCSS);
   else document.head.appendChild(document.createElement('style')).textContent = settingsCSS;
@@ -405,14 +407,24 @@
     const group = logoGroupName(logo.file);
     if (variantCountForGroup(group) <= 1) return group;
     const variant = logoVariantIndex(logo.file);
-    const tag = variant === 2 ? 'The Lounge' : variant === 1 ? 'Default' : `v${variant}`;
-    return `${group} (${tag})`;
+    if (variant === 1) return `${group} (v1) (Default)`;
+    return `${group} (v${variant})`;
+  }
+
+  function logosInGroup(group) {
+    return LOGOS.filter(logo => logoGroupName(logo.file) === group)
+      .sort((a, b) => logoVariantIndex(a.file) - logoVariantIndex(b.file));
+  }
+
+  function uniqueLogoGroups() {
+    return [...new Set(LOGOS.map(logo => logoGroupName(logo.file)))].sort((a, b) => a.localeCompare(b));
   }
 
   function migrateLogoFilenames() {
+    const replaced = { ...LOGO_FILE_RENAMES, 'FileList-v2.png': 'FileList-v1.svg' };
     let changed = false;
     for (const [id, file] of Object.entries(networkLogos)) {
-      const next = LOGO_FILE_RENAMES[file];
+      const next = replaced[file];
       if (next) {
         networkLogos[id] = next;
         changed = true;
@@ -709,6 +721,7 @@
       <h2 id="lurker-logo-settings-heading">Network settings</h2>
       <nav role="tablist">
         <button type="button" role="tab" data-tab="logos">Logos</button>
+        <button type="button" role="tab" data-tab="compare">Compare</button>
         <button type="button" role="tab" data-tab="matching">Matching</button>
       </nav>
       <div role="tabpanel" data-panel="logos">
@@ -716,8 +729,14 @@
         <img alt="Logo preview"><p role="status" class="logo-status"></p><section class="colours"></section>
         <button type="button" class="logo-reset">Reset colours</button>
       </div>
+      <div role="tabpanel" data-panel="compare" hidden>
+        <p>Stack every variant for one tracker so you can pick a favourite in Matching.</p>
+        <label>Tracker<select class="compare-group"></select></label>
+        <p role="status" class="compare-status"></p>
+        <div class="compare-stack"></div>
+      </div>
       <div role="tabpanel" data-panel="matching">
-        <p>Pick the logo variant for each network. Automatic uses the default (v1) when several match. Names like <strong>BeyondHD (The Lounge)</strong> are the styles from your old The Lounge custom CSS.</p>
+        <p>Pick the logo variant for each network. <strong>Automatic</strong> uses <strong>(v1) (Default)</strong> when several match.</p>
         <section class="matches"></section>
       </div>
       <footer><button type="button" class="cancel">Cancel</button><button type="button" class="save">Save</button></footer>`;
@@ -731,12 +750,80 @@
     const drafts = new Map();
     const sources = new Map();
     const matchDrafts = new Map();
+    const compareGroup = $('.compare-group');
+    const compareStack = $('.compare-stack');
+    const compareStatus = $('.compare-status');
+    const comparePreviewUrls = [];
     let generation = 0;
+    let compareGeneration = 0;
+
+    function revokeComparePreviews() {
+      for (const url of comparePreviewUrls.splice(0)) URL.revokeObjectURL(url);
+      compareStack.replaceChildren();
+    }
+
+    function fillCompareGroups() {
+      if (compareGroup.options.length) return;
+      const preferred = logoGroupName(select.value);
+      for (const group of uniqueLogoGroups()) {
+        compareGroup.add(new Option(group, group));
+      }
+      if ([...compareGroup.options].some(option => option.value === preferred)) compareGroup.value = preferred;
+      else {
+        const multi = uniqueLogoGroups().find(group => variantCountForGroup(group) > 1);
+        if (multi) compareGroup.value = multi;
+      }
+    }
+
+    async function loadCompare() {
+      const current = ++compareGeneration;
+      revokeComparePreviews();
+      const group = compareGroup.value;
+      const logos = logosInGroup(group);
+      compareStatus.textContent = logos.length ? 'Loading…' : 'No logos for this tracker.';
+      for (const logo of logos) {
+        const row = document.createElement('div');
+        row.className = 'compare-row';
+        const caption = document.createElement('p');
+        caption.textContent = logoVariantLabel(logo);
+        const img = document.createElement('img');
+        img.alt = caption.textContent;
+        row.append(caption, img);
+        compareStack.append(row);
+        try {
+          const asset = await logoSource(logo.file);
+          if (compareGeneration !== current) return;
+          const colours = logoColours()[logo.file];
+          if (asset.kind === 'svg') {
+            const url = paintLogo(asset.text, colours);
+            comparePreviewUrls.push(url);
+            img.src = url;
+          } else {
+            const url = URL.createObjectURL(asset.blob);
+            comparePreviewUrls.push(url);
+            img.src = url;
+          }
+        } catch {
+          if (compareGeneration === current) caption.textContent += ' — could not load';
+        }
+      }
+      if (compareGeneration === current) {
+        compareStatus.textContent = logos.length > 1
+          ? `${logos.length} variants`
+          : logos.length === 1
+            ? 'One logo only for this tracker.'
+            : '';
+      }
+    }
 
     function showTab(name) {
       for (const tab of tabs) tab.setAttribute('aria-selected', tab.dataset.tab === name);
       for (const panel of dialog.querySelectorAll('[role=tabpanel]')) panel.hidden = panel.dataset.panel !== name;
       if (name === 'matching') buildMatching();
+      if (name === 'compare') {
+        fillCompareGroups();
+        loadCompare();
+      } else revokeComparePreviews();
     }
     for (const tab of tabs) tab.onclick = () => showTab(tab.dataset.tab);
 
@@ -803,8 +890,19 @@
         }
       }
     }
-    select.onchange = load;
+    select.onchange = () => {
+      load();
+      const onCompare = dialog.querySelector('[role=tab][data-tab=compare][aria-selected=true]');
+      if (onCompare) {
+        const group = logoGroupName(select.value);
+        if ([...compareGroup.options].some(option => option.value === group)) {
+          compareGroup.value = group;
+          loadCompare();
+        }
+      }
+    };
     reset.onclick = () => { drafts.set(select.value, {}); load(); };
+    compareGroup.onchange = () => loadCompare();
 
     function buildMatching() {
       const panel = $('.matches');
@@ -865,6 +963,8 @@
     };
     dialog.onclose = () => {
       generation++;
+      compareGeneration++;
+      revokeComparePreviews();
       URL.revokeObjectURL(preview.src);
       dialog.remove();
     };

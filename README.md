@@ -6,7 +6,7 @@ Tampermonkey scripts for the [Lurker](https://lurker.chat) IRC web client. Each 
 
 ## Network logos
 
-Shows network logos in the sidebar from the SVG/PNG files in this repo, including **The Lounge** styles extracted from the Obsidian custom CSS. When a tracker has more than one file (for example `BeyondHD-v1.svg` and `BeyondHD-v2.png`), pick **Default** or **The Lounge** per network under **Network settings → Matching**. Matches by network ID, host, and display name. Includes colour editing for SVGs, right‑click **Match network logo**, IndexedDB caching, and **Clear logo cache**.
+Shows network logos in the sidebar from the SVG/PNG files in this repo, including **The Lounge** styles extracted from the Obsidian custom CSS. When a tracker has more than one file (for example `BeyondHD-v1.svg` and `BeyondHD-v2.png`), use **Network settings → Compare**, then assign **(v1) (Default)** or **(v2)** per network under **Matching**. Matches by network ID, host, and display name. Includes colour editing for SVGs, right‑click **Match network logo**, IndexedDB caching, and **Clear logo cache**.
 
 **Install:** [Lurker-NetworkLogos.user.js](https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js)
 
