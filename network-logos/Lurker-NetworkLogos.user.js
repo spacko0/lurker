@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Lurker – Network Logos
 // @namespace       https://github.com/spacko0/lurker/network-logos
-// @version         1.2.1
+// @version         1.2.3
 // @description     Shows sidebar network logos from this repo (default + The Lounge variants). Per-network variant selection, User Display colours, and network-ID matching.
 // @match           *://*/*
 // @downloadURL     https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js
@@ -115,7 +115,7 @@
   },
   "Huno": {
     "height": "1.35em",
-    "names": ["Huno", "HUNO", "hawke.uno"],
+    "names": ["Huno", "HUNO", "hawke.uno", "hawke-uno"],
     "rowHeight": "1.55em"
   },
   "ImmortalSeed": {
@@ -182,7 +182,7 @@
   },
   "PrivateHD": {
     "height": "1.35em",
-    "names": ["PrivateHD", "PHD", "privatehd"],
+    "names": ["PrivateHD", "PHD", "privatehd", "Rizon"],
     "rowHeight": "1.55em"
   },
   "RW": {
@@ -246,9 +246,66 @@
     "rowHeight": "1.85em"
   },
   "omgwtfnzbs": {
+    "height": "1.15em",
+    "fit": true,
+    "names": ["omgwtfnzbs", "OMGWTFNZBS", "OMG"],
+    "rowHeight": "1.45em"
+  },
+  "AlphaRatio": {
     "height": "1.35em",
-    "names": ["omgwtfnzbs", "OMGWTFNZBS"],
+    "names": ["AlphaRatio", "AR", "alpharatio"],
     "rowHeight": "1.55em"
+  },
+  "ALX": {
+    "height": "1.55em",
+    "names": ["ALX"],
+    "rowHeight": "1.7em"
+  },
+  "BTN": {
+    "height": "1.45em",
+    "names": ["BTN", "BroadcastTheNet", "Broadcasthe.net"],
+    "rowHeight": "1.6em"
+  },
+  "DogNZB": {
+    "height": "1.4em",
+    "names": ["DogNZB", "DOGnzb", "dognzb"],
+    "rowHeight": "1.55em"
+  },
+  "Empornium": {
+    "height": "1.35em",
+    "names": ["Empornium", "EMP", "DigitalIRC", "digitalirc"],
+    "rowHeight": "1.55em"
+  },
+  "nzbsin": {
+    "height": "1.45em",
+    "names": ["nzbs.in", "nzbsin", "NZBS", "NZBs.in"],
+    "rowHeight": "1.6em"
+  },
+  "PreToMe": {
+    "height": "1.3em",
+    "names": ["PreToMe", "PTM", "pretome"],
+    "rowHeight": "1.5em"
+  },
+  "PussyTorrents": {
+    "height": "1.25em",
+    "fit": true,
+    "names": ["PussyTorrents", "PT", "pussytorrents"],
+    "rowHeight": "1.5em"
+  },
+  "SceneHD": {
+    "height": "1.4em",
+    "names": ["SceneHD", "Scene HD", "scenehd"],
+    "rowHeight": "1.55em"
+  },
+  "SpeedApp": {
+    "height": "1.35em",
+    "names": ["SpeedApp", "SPD", "speedapp"],
+    "rowHeight": "1.55em"
+  },
+  "SuperBits": {
+    "height": "1.45em",
+    "names": ["SuperBits", "SB", "superbits"],
+    "rowHeight": "1.6em"
   }
   };
 
@@ -276,6 +333,7 @@
     "GazelleGames-v2.svg",
     "HomieHelpDesk.svg",
     "Huno.png",
+    "Huno-v2.png",
     "ImmortalSeed-v1.svg",
     "ImmortalSeed-v2.png",
     "KG-v1.png",
@@ -300,6 +358,7 @@
     "PhoenixProject-v1.png",
     "PhoenixProject-v2.png",
     "PrivateHD.png",
+    "PrivateHD-v2.png",
     "RW.png",
     "Redacted-v1.svg",
     "Redacted-v2.svg",
@@ -319,7 +378,20 @@
     "Zenith.svg",
     "infinityHD.svg",
     "nzbFLIX.png",
-    "omgwtfnzbs.png"
+    "omgwtfnzbs.png",
+    "omgwtfnzbs-v2.png",
+    "AlphaRatio-v2.png",
+    "ALX-v2.png",
+    "BTN-v2.png",
+    "DogNZB-v2.png",
+    "Empornium-v1.png",
+    "Empornium-v2.png",
+    "nzbsin-v2.png",
+    "PreToMe-v2.png",
+    "PussyTorrents-v2.png",
+    "SceneHD-v2.png",
+    "SpeedApp-v2.png",
+    "SuperBits-v2.png"
   ];
 
   const LOGOS = LOGO_FILES.map(file => {
@@ -702,12 +774,14 @@
       if (!url) return '';
       const height = logo.height || '1.2em';
       const rowHeight = logo.rowHeight || height;
+      const size = logo.fit ? 'contain' : `auto ${height}`;
       return `.net-head[title="Open ${cssQuoted(network.name)} server buffer"] .name {
-        background: url(${JSON.stringify(url)}) left center / auto ${height} no-repeat;
+        background: url(${JSON.stringify(url)}) left center / ${size} no-repeat;
         color: transparent;
         min-height: ${rowHeight};
         line-height: ${rowHeight};
-        overflow: visible;
+        max-width: 100%;
+        overflow: ${logo.fit ? 'hidden' : 'visible'};
       }`;
     }).join('\n');
     if (networkLogoStyles.textContent !== css) networkLogoStyles.textContent = css;
