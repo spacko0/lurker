@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Lurker – Network Logos
 // @namespace       https://github.com/spacko0/lurker/network-logos
-// @version         1.2.3
+// @version         1.2.4
 // @description     Shows sidebar network logos from this repo (default + The Lounge variants). Per-network variant selection, User Display colours, and network-ID matching.
 // @match           *://*/*
 // @downloadURL     https://raw.githubusercontent.com/spacko0/lurker/main/network-logos/Lurker-NetworkLogos.user.js
@@ -262,9 +262,9 @@
     "rowHeight": "1.7em"
   },
   "BTN": {
-    "height": "1.45em",
+    "height": "1.9em",
     "names": ["BTN", "BroadcastTheNet", "Broadcasthe.net"],
-    "rowHeight": "1.6em"
+    "rowHeight": "2.1em"
   },
   "DogNZB": {
     "height": "1.4em",
